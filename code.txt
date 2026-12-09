@@ -1,0 +1,142 @@
+-- CREATE DATABASE Apteka;
+-- GO
+-- USE Apteka;
+-- GO
+
+-- Удаление таблиц (сначала зависимые)
+DROP TABLE IF EXISTS sale_batch;
+DROP TABLE IF EXISTS batch;
+DROP TABLE IF EXISTS medicine_disease;
+DROP TABLE IF EXISTS medicine_section;
+DROP TABLE IF EXISTS sale;
+DROP TABLE IF EXISTS purchase;
+DROP TABLE IF EXISTS medicine;
+DROP TABLE IF EXISTS manufacturer;
+DROP TABLE IF EXISTS [section];
+DROP TABLE IF EXISTS disease;
+DROP TABLE IF EXISTS supplier;
+DROP TABLE IF EXISTS employee;
+GO
+
+-- Справочники
+CREATE TABLE manufacturer (
+    id      INT IDENTITY(1,1) PRIMARY KEY,
+    name    NVARCHAR(100) NOT NULL UNIQUE,
+    country NVARCHAR(60)  NULL
+);
+
+CREATE TABLE [section] (
+    id   INT IDENTITY(1,1) PRIMARY KEY,
+    name NVARCHAR(100) NOT NULL UNIQUE
+);
+
+CREATE TABLE disease (
+    id   INT IDENTITY(1,1) PRIMARY KEY,
+    name NVARCHAR(100) NOT NULL UNIQUE
+);
+
+CREATE TABLE supplier (
+    id        INT IDENTITY(1,1) PRIMARY KEY,
+    full_name NVARCHAR(150) NOT NULL
+);
+
+CREATE TABLE employee (
+    id        INT IDENTITY(1,1) PRIMARY KEY,
+    full_name NVARCHAR(150) NOT NULL
+);
+
+-- Лекарство
+CREATE TABLE medicine (
+    id               INT IDENTITY(1,1) PRIMARY KEY,
+    name             NVARCHAR(100)  NOT NULL,
+    annotation       NVARCHAR(MAX)  NOT NULL,
+    active_substance NVARCHAR(150)  NOT NULL,
+    price            DECIMAL(10,2)  NOT NULL CHECK (price >= 0),
+    quantity         INT            NOT NULL DEFAULT 0 CHECK (quantity >= 0),
+    manufacturer_id  INT            NOT NULL,
+    CONSTRAINT FK_medicine_manufacturer
+        FOREIGN KEY (manufacturer_id) REFERENCES manufacturer(id)
+);
+
+-- Связи M:N
+CREATE TABLE medicine_section (
+    medicine_id INT NOT NULL,
+    section_id  INT NOT NULL,
+    CONSTRAINT PK_medicine_section PRIMARY KEY (medicine_id, section_id),
+    CONSTRAINT FK_ms_medicine FOREIGN KEY (medicine_id) REFERENCES medicine(id) ON DELETE CASCADE,
+    CONSTRAINT FK_ms_section  FOREIGN KEY (section_id)  REFERENCES [section](id) ON DELETE CASCADE
+);
+
+CREATE TABLE medicine_disease (
+    medicine_id INT NOT NULL,
+    disease_id  INT NOT NULL,
+    CONSTRAINT PK_medicine_disease PRIMARY KEY (medicine_id, disease_id),
+    CONSTRAINT FK_md_medicine FOREIGN KEY (medicine_id) REFERENCES medicine(id) ON DELETE CASCADE,
+    CONSTRAINT FK_md_disease  FOREIGN KEY (disease_id)  REFERENCES disease(id) ON DELETE CASCADE
+);
+
+-- Закупка и продажа
+CREATE TABLE purchase (
+    id            INT IDENTITY(1,1) PRIMARY KEY,
+    purchase_date DATE          NOT NULL,
+    total         DECIMAL(12,2) NOT NULL CHECK (total >= 0),
+    units_count   INT           NOT NULL CHECK (units_count > 0),
+    employee_id   INT           NOT NULL,
+    CONSTRAINT FK_purchase_employee FOREIGN KEY (employee_id) REFERENCES employee(id)
+);
+
+CREATE TABLE sale (
+    id          INT IDENTITY(1,1) PRIMARY KEY,
+    sale_date   DATE          NOT NULL,
+    total       DECIMAL(12,2) NOT NULL CHECK (total >= 0),
+    employee_id INT           NOT NULL,
+    CONSTRAINT FK_sale_employee FOREIGN KEY (employee_id) REFERENCES employee(id)
+);
+
+-- Партия
+CREATE TABLE batch (
+    id          INT IDENTITY(1,1) PRIMARY KEY,
+    quantity    INT           NOT NULL CHECK (quantity > 0),
+    total       DECIMAL(12,2) NOT NULL CHECK (total >= 0),
+    expiry_date DATE          NULL,
+    medicine_id INT           NOT NULL,
+    supplier_id INT           NOT NULL,
+    purchase_id INT           NOT NULL,
+    CONSTRAINT FK_batch_medicine FOREIGN KEY (medicine_id) REFERENCES medicine(id),
+    CONSTRAINT FK_batch_supplier FOREIGN KEY (supplier_id) REFERENCES supplier(id),
+    CONSTRAINT FK_batch_purchase FOREIGN KEY (purchase_id) REFERENCES purchase(id)
+);
+
+-- Продажа - Партия (M:N, атрибут связи: количество)
+CREATE TABLE sale_batch (
+    sale_id  INT NOT NULL,
+    batch_id INT NOT NULL,
+    quantity INT NOT NULL CHECK (quantity > 0),
+    CONSTRAINT PK_sale_batch PRIMARY KEY (sale_id, batch_id),
+    CONSTRAINT FK_sb_sale  FOREIGN KEY (sale_id)  REFERENCES sale(id) ON DELETE CASCADE,
+    CONSTRAINT FK_sb_batch FOREIGN KEY (batch_id) REFERENCES batch(id)
+);
+GO
+
+
+
+
+
+
+
+
+
+
+INSERT INTO manufacturer (name, country) VALUES (N'Bayer', N'Германия');
+INSERT INTO employee (full_name) VALUES (N'Иванов И.И.');
+INSERT INTO supplier (full_name) VALUES (N'ООО Фармснаб');
+INSERT INTO medicine (name, annotation, active_substance, price, quantity, manufacturer_id)
+VALUES (N'Аспирин', N'Жаропонижающее', N'Ацетилсалициловая кислота', 150.00, 100, 1);
+INSERT INTO purchase (purchase_date, total, units_count, employee_id)
+VALUES ('2026-12-01', 10000, 100, 1);
+INSERT INTO batch (quantity, total, expiry_date, medicine_id, supplier_id, purchase_id)
+VALUES (100, 10000, '2028-12-01', 1, 1, 1);
+INSERT INTO sale (sale_date, total, employee_id) VALUES ('2026-12-05', 450, 1);
+INSERT INTO sale_batch (sale_id, batch_id, quantity) VALUES (1, 1, 3);
+
+SELECT * FROM sale_batch;
