@@ -220,3 +220,8 @@
 | quantity | INTEGER | |
 
 
+![lab2](lab2)
+![lab3](lab3)
+
+
+
