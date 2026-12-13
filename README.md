@@ -219,5 +219,6 @@
 | batch_id | INTEGER | PK, FK → batch(id) |
 | quantity | INTEGER | |
 
-
-![lab2](3.1_1.1.PNG)
+---
+## Лабораторная работа №2
+![lab2](Table1.PNG)
