@@ -1,4 +1,3 @@
-[lab1_apteka.md](https://github.com/user-attachments/files/36113265/lab1_apteka.md)
 # lab1-Sudb.
 Лабораторная №1. ER-модель и реляционная модель
 # Лабораторная работа №1
@@ -220,5 +219,8 @@
 | quantity | INTEGER | |
 
 ---
-## Лабораторная работа №2
+# Лабораторная работа №2
 ![lab2](Table1.PNG)
+# Лабораторная работа №3
+![lab3](3.1_1.1.PNG)
+![lab3](3.1_1.2а.PNG)
