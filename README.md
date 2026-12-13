@@ -220,9 +220,4 @@
 | quantity | INTEGER | |
 
 
-![lab2](lab2.txt)
-
-![lab3](lab3.txt)
-
-
-
+![lab2](3.1_1.1.PNG)
